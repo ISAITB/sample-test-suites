@@ -24,9 +24,18 @@
         <receive id="dataReceived" desc="Receive request" handler="HttpMessagingV2">
             <input name="uriExtension">"/receiveOrder"</input>
             <input name="method">"POST"</input>
-            <input name="status">200</input>
-            <input name="body">"REF-0123456789"</input>
-            <input name="headers">$httpHeaders</input>
+            <result>
+                <steps>
+                    <!-- Generate the reference identifier to return for the received purchase order. -->
+                    <process output="reference" handler="TokenGenerator" operation="string">
+                        <input name="format">"REF-\d{10}"</input>
+                    </process>
+                    <assign to="responseHeaders{Content-Type}">"text/plain"</assign>
+                </steps>
+                <output name="status">"200"</output>
+                <output name="headers">$responseHeaders</output>
+                <output name="body">$reference</output>
+            </result>
         </receive>
         <!-- Validate the received data using the imported schema. Validation takes place using the built-in 'XmlValidator' handler. -->
         <verify handler="XmlValidator" desc="Validate purchase order">
